@@ -9,6 +9,7 @@ import { AudienceFullscreen } from '@/components/notes/AudienceFullscreen';
 import '@/components/notes/RichTextEditor.css';
 import { DocumentExcerptView } from '@/components/notes/DocumentExcerptView';
 import { useRef } from 'react';
+import { resolveLiveViewMode, type LiveViewMode } from '@/lib/liveViewMode';
 
 function AudienceDocument({ html, title, emphasis, zoom, scroll, size }: { html: string; title?: string; emphasis: Array<{ text: string; colorId: string }>; zoom: number; scroll: number; size: 'full' | 'compact' }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -30,7 +31,7 @@ export default function NotesLiveView() {
     text: string;
     image?: string | null;
     html?: string;
-    viewMode?: 'slide' | 'document';
+    viewMode?: LiveViewMode;
     settings: SpotlightSettings;
     emphasisList: Array<{ start: number; end: number; text: string; colorId: string }>;
     currentPage: number;
@@ -163,6 +164,7 @@ export default function NotesLiveView() {
     return null;
   }, [state, lastSpotlight]);
 
+  const effectiveViewMode = resolveLiveViewMode(displayState?.viewMode, displayState?.text || '');
   const settings = displayState?.settings || DEFAULT_SPOTLIGHT_SETTINGS;
 
   // Parse scripture from the displayed text
@@ -373,7 +375,7 @@ export default function NotesLiveView() {
   // Presentation View
   return (
     <div 
-      className={`min-h-screen flex items-center justify-center relative ${displayState?.viewMode === 'document' ? 'p-2' : 'p-8 md:p-12'}`}
+      className={`min-h-screen flex items-center justify-center relative ${effectiveViewMode === 'document' ? 'p-2' : 'p-8 md:p-12'}`}
       style={{
         backgroundImage: settings.backgroundUrl
           ? `url(${settings.backgroundUrl})`
@@ -398,10 +400,10 @@ export default function NotesLiveView() {
       {/* Content */}
       <AnimatePresence mode="wait">
         <motion.div
-          key={(displayState.image || displayState.text) + displayState.currentPage + (displayState.viewMode || '')}
+          key={(displayState.image || displayState.text) + displayState.currentPage + effectiveViewMode}
           {...getAnimationVariants()}
           transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
-          className={`relative z-10 w-full flex items-center justify-center ${displayState.viewMode === 'document' && !displayState.image ? '' : 'max-w-6xl'}`}
+          className={`relative z-10 w-full flex items-center justify-center ${effectiveViewMode === 'document' && !displayState.image ? '' : 'max-w-6xl'}`}
         >
           {displayState.image ? (
             <img
@@ -409,7 +411,7 @@ export default function NotesLiveView() {
               alt=""
               className="max-h-[85vh] max-w-full object-contain rounded-lg shadow-2xl"
             />
-          ) : displayState.viewMode === 'document' && displayState.html ? (
+          ) : effectiveViewMode === 'document' && displayState.html ? (
             <AudienceDocument
               html={displayState.html}
               title={state?.noteTitle}

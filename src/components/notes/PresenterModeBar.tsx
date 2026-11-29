@@ -8,6 +8,7 @@ import { generateSessionId, createPresentationChannel, broadcastInitialState, No
 import { openAudienceWindow, readQuickLiveSettings, restoreAudienceScreens, saveQuickLiveSettings, getAudienceScreen, connectAudienceScreens, selectAudienceScreen } from "@/lib/audienceWindow";
 import { QuickLiveSettingsDialog } from "@/components/notes/QuickLiveSettingsDialog";
 import { SpotlightSettings } from "@/components/notes/SpotlightSettingsDialog";
+import type { LiveViewMode } from "@/lib/liveViewMode";
 
 interface PresenterModeBarProps {
   noteId: string;
@@ -15,7 +16,7 @@ interface PresenterModeBarProps {
   spotlightText: string;
   spotlightImage?: string | null;
   spotlightHtml?: string;
-  liveViewMode?: 'slide' | 'document';
+  liveViewMode?: LiveViewMode;
   documentZoom?: number;
   documentScroll?: number;
   documentSize?: 'full' | 'compact';

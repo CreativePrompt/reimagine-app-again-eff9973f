@@ -3,14 +3,15 @@
 
 import { supabase } from "@/integrations/supabase/client";
 import { SpotlightSettings } from "@/components/notes/SpotlightSettingsDialog";
+import type { LiveViewMode } from "@/lib/liveViewMode";
 
 export interface NotePresentationState {
   noteId: string;
   noteTitle: string;
   spotlightText: string;
   spotlightImage?: string | null;
-  /** Presenter-only choice: 'slide' (classic sermon slide) or 'document' (formatted excerpt). */
-  liveViewMode?: 'slide' | 'document';
+  /** Presenter choice: slide, document, or smart (automatically resolved from each selection). */
+  liveViewMode?: LiveViewMode;
   /** Sanitized HTML of the highlighted excerpt, used by Document View. */
   spotlightHtml?: string;
   /** Document View zoom multiplier on top of smart-fit (1 = fit). */

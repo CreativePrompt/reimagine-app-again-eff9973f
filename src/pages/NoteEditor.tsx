@@ -29,6 +29,7 @@ import "@/components/notes/RichTextEditor.css";
 import { DocumentSpotlightPopup } from "@/components/notes/DocumentSpotlightPopup";
 import { LiveViewModeToggle } from "@/components/notes/LiveViewModeToggle";
 import { selectionToDocumentHtml } from "@/lib/documentExcerpt";
+import { resolveLiveViewMode, type LiveViewMode } from "@/lib/liveViewMode";
 
 type ViewMode = 'edit' | 'reader';
 
@@ -139,12 +140,16 @@ export default function NoteEditor() {
     if (scrollThrottleRef.current) window.clearTimeout(scrollThrottleRef.current);
     scrollThrottleRef.current = window.setTimeout(() => setDocumentScroll(Math.round(ratio * 1000) / 1000), 80);
   }, []);
-  const [liveViewMode, setLiveViewModeState] = useState<'slide' | 'document'>(() =>
-    (typeof window !== 'undefined' && window.localStorage.getItem('preachery.liveViewMode') === 'document') ? 'document' : 'slide');
-  const setLiveViewMode = useCallback((mode: 'slide' | 'document') => {
+  const [liveViewMode, setLiveViewModeState] = useState<LiveViewMode>(() => {
+    if (typeof window === 'undefined') return 'slide';
+    const saved = window.localStorage.getItem('preachery.liveViewMode');
+    return saved === 'document' || saved === 'smart' ? saved : 'slide';
+  });
+  const setLiveViewMode = useCallback((mode: LiveViewMode) => {
     setLiveViewModeState(mode);
     try { window.localStorage.setItem('preachery.liveViewMode', mode); } catch { /* ignore */ }
   }, []);
+  const effectiveLiveViewMode = resolveLiveViewMode(liveViewMode, spotlightText);
   const [spotlightImage, setSpotlightImage] = useState<string | null>(null);
   const [spotlightOpen, setSpotlightOpen] = useState(false);
   const [spotlightPage, setSpotlightPage] = useState(0);
@@ -1440,7 +1445,7 @@ export default function NoteEditor() {
       />
 
       {/* Spotlight Popup - Only render if not suppressed */}
-      {!suppressPopup && liveViewMode === 'document' && (
+      {!suppressPopup && effectiveLiveViewMode === 'document' && (
         <DocumentSpotlightPopup
           isOpen={spotlightOpen && !spotlightImage}
           html={spotlightHtml}
@@ -1456,7 +1461,7 @@ export default function NoteEditor() {
           onClose={handleSpotlightClose}
         />
       )}
-      {!suppressPopup && liveViewMode === 'slide' && (
+      {!suppressPopup && effectiveLiveViewMode === 'slide' && (
         <SpotlightPopup
           text={spotlightText}
           isOpen={spotlightOpen}

@@ -1,19 +1,21 @@
-import { Monitor, FileText } from "lucide-react";
+import { Monitor, FileText, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
+import type { LiveViewMode } from "@/lib/liveViewMode";
 
 interface Props {
-  value: 'slide' | 'document';
-  onChange: (mode: 'slide' | 'document') => void;
+  value: LiveViewMode;
+  onChange: (mode: LiveViewMode) => void;
 }
 
-/** Presenter-only switch between classic Sermon Slide and Document View. Never rendered for the audience. */
+/** Presenter-only view switch. Smart view automatically chooses from each selection's sentence count. */
 export function LiveViewModeToggle({ value, onChange }: Props) {
-  const item = (mode: 'slide' | 'document', label: string, Icon: typeof Monitor) => (
+  const item = (mode: LiveViewMode, label: string, Icon: typeof Monitor, title?: string) => (
     <button
       type="button"
       onMouseDown={(e) => e.preventDefault()}
       onClick={() => onChange(mode)}
       aria-pressed={value === mode}
+      title={title}
       className={cn(
         "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
         value === mode ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground hover:bg-muted",
@@ -27,6 +29,7 @@ export function LiveViewModeToggle({ value, onChange }: Props) {
     <div className="inline-flex items-center gap-1 rounded-lg border bg-background p-1" role="group" aria-label="Audience view style">
       {item('slide', 'Sermon Slide', Monitor)}
       {item('document', 'Document View', FileText)}
+      {item('smart', 'Smart View', Sparkles, 'Two sentences or fewer use Sermon Slide; longer selections use Document View')}
     </div>
   );
 }
