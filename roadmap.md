@@ -1,6 +1,6 @@
 # Tasks
 
-- [ ] Add Smart view beside Document View: automatically show selections of two sentences or fewer as sermon slides and longer selections as Document View, with live audience synchronization and regression tests.
+- [x] Add Smart view beside Document View: selections of two sentences or fewer use Sermon Slide and longer selections use Document View. Verified one-, two-, and three-sentence highlights live on presenter and audience as a temporary test user, confirmed the audience has no mode controls, and passed all 23 tests with a clean build.
 
 - [x] Fix Document View live zoom, Fit, Full size and Compact audience updates; verified signed-in presenter controls on a separate 1920×1080 audience window, with two regression tests and no page errors.
 
