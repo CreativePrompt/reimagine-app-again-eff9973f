@@ -28,6 +28,33 @@ describe('Smart presentation sentence rule', () => {
   });
 });
 
+describe('Smart presentation multi-verse Scripture rule', () => {
+  test('a multi-verse reference uses Document View even with one sentence', () => {
+    const text = 'John 3:16-17 (ESV): “For God so loved the world that he gave his only Son.”';
+    expect(resolveLiveViewMode('smart', text)).toBe('document');
+  });
+
+  test('multiple numbered verses use Document View even without a reference range', () => {
+    const text = 'Psalm 23 (ESV): “[1] The LORD is my shepherd. [2] He makes me lie down.”';
+    expect(resolveLiveViewMode('smart', text)).toBe('document');
+  });
+
+  test('a cross-chapter range uses Document View', () => {
+    const text = 'John 3:16-4:1 (ESV): “For God so loved the world.”';
+    expect(resolveLiveViewMode('smart', text)).toBe('document');
+  });
+
+  test('one verse with two sentences still uses a sermon slide', () => {
+    const text = 'Psalm 23:1 (ESV): “The LORD is my shepherd. I shall not want.”';
+    expect(resolveLiveViewMode('smart', text)).toBe('slide');
+  });
+
+  test('manual Sermon Slide mode is not overridden by multiple verses', () => {
+    const text = 'John 3:16-17 (ESV): “[16] For God so loved the world. [17] God sent his Son.”';
+    expect(resolveLiveViewMode('slide', text)).toBe('slide');
+  });
+});
+
 describe('Manual presentation modes stay unchanged', () => {
   test('Sermon Slide remains active for a long selection', () => {
     expect(resolveLiveViewMode('slide', 'One. Two. Three.')).toBe('slide');

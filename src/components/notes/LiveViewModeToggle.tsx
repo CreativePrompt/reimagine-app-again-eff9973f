@@ -29,7 +29,7 @@ export function LiveViewModeToggle({ value, onChange }: Props) {
     <div className="inline-flex items-center gap-1 rounded-lg border bg-background p-1" role="group" aria-label="Audience view style">
       {item('slide', 'Sermon Slide', Monitor)}
       {item('document', 'Document View', FileText)}
-      {item('smart', 'Smart View', Sparkles, 'Two sentences or fewer use Sermon Slide; longer selections use Document View')}
+      {item('smart', 'Smart View', Sparkles, 'Multi-verse Scripture and selections over two sentences use Document View; shorter selections use Sermon Slide')}
     </div>
   );
 }

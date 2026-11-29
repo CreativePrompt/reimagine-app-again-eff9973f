@@ -1,3 +1,5 @@
+import { parseScriptureFromHighlight } from '@/lib/verseParser';
+
 export type LiveViewMode = 'slide' | 'document' | 'smart';
 export type EffectiveLiveViewMode = Exclude<LiveViewMode, 'smart'>;
 
@@ -42,10 +44,30 @@ export function countSentences(text: string): number {
   return count;
 }
 
+function hasMultipleScriptureVerses(text: string): boolean {
+  const scripture = parseScriptureFromHighlight(text);
+  if (!scripture) return false;
+
+  // Trust an explicit reference range even when the selected wording is short.
+  const range = scripture.reference.match(/[-–—]\s*(\d+)(?::(\d+))?/);
+  if (range && (range[2] !== undefined || Number(range[1]) > scripture.startVerse)) return true;
+
+  // Also recognize numbered verses when the reference itself has no range.
+  const verseNumbers = new Set<number>();
+  const marker = /\[(\d{1,3})\]|\bv\.?\s*(\d{1,3})\b/gi;
+  let match: RegExpExecArray | null;
+  while ((match = marker.exec(scripture.fullText))) {
+    verseNumbers.add(Number(match[1] || match[2]));
+    if (verseNumbers.size > 1) return true;
+  }
+  return false;
+}
+
 export function resolveLiveViewMode(
   mode: LiveViewMode | undefined,
   selectedText: string,
 ): EffectiveLiveViewMode {
   if (mode !== 'smart') return mode === 'document' ? 'document' : 'slide';
+  if (hasMultipleScriptureVerses(selectedText)) return 'document';
   return countSentences(selectedText) > SMART_SLIDE_MAX_SENTENCES ? 'document' : 'slide';
 }
