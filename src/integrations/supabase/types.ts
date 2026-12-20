@@ -26,6 +26,7 @@ export type Database = {
           text: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           book: string
           chapter: number
@@ -61,6 +62,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           book: string
           chapter: number
@@ -95,6 +97,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           author?: string | null
           cover_image_url?: string | null
@@ -130,6 +133,7 @@ export type Database = {
           text: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           color?: string | null
           commentary_id: string
@@ -170,6 +174,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           commentary_id: string
           content: string
@@ -192,7 +197,7 @@ export type Database = {
       }
       notes: {
         Row: {
-          bookmarks: Json
+          bookmarks: NonNullable<Json>
           content: string | null
           created_at: string
           id: string
@@ -201,8 +206,9 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          bookmarks?: Json
+          bookmarks?: NonNullable<Json>
           content?: string | null
           created_at?: string
           id?: string
@@ -212,7 +218,7 @@ export type Database = {
           user_id: string
         }
         Update: {
-          bookmarks?: Json
+          bookmarks?: NonNullable<Json>
           content?: string | null
           created_at?: string
           id?: string
@@ -233,6 +239,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -255,7 +262,7 @@ export type Database = {
       }
       sermons: {
         Row: {
-          blocks: Json
+          blocks: NonNullable<Json>
           created_at: string
           id: string
           pages: Json | null
@@ -264,8 +271,9 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          blocks?: Json
+          blocks?: NonNullable<Json>
           created_at?: string
           id?: string
           pages?: Json | null
@@ -275,7 +283,7 @@ export type Database = {
           user_id: string
         }
         Update: {
-          blocks?: Json
+          blocks?: NonNullable<Json>
           created_at?: string
           id?: string
           pages?: Json | null
