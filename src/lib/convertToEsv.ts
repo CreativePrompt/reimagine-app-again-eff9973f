@@ -2,6 +2,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { SCRIPTURE_REGEX } from "./scriptureUtils";
 import { parseReference } from "./scriptureNavigation";
 import { getAllBooks } from "./bibleBooks";
+import { formatScripturePassage } from "./scripturePassageText";
 
 /** Clean ESV API response into a single readable verse string. */
 function cleanEsvText(raw: string): string {
@@ -85,6 +86,89 @@ export interface ConvertResult {
   html: string;
   replaced: number;
   failed: string[];
+}
+
+/** Expand missing passages without replacing teaching text or creating outline items. */
+export async function addScripturesToNoteHtml(html: string): Promise<ConvertResult> {
+  if (!html || typeof window === "undefined") return { html, replaced: 0, failed: [] };
+  const doc = new DOMParser().parseFromString(`<div id="__root">${html}</div>`, "text/html");
+  const root = doc.getElementById("__root");
+  if (!root) return { html, replaced: 0, failed: [] };
+  const blocks = Array.from(root.querySelectorAll<HTMLElement>(BLOCK_SEL));
+  if (!blocks.length) blocks.push(root);
+  const targets: { block: HTMLElement; reference: string; request: string }[] = [];
+  for (const block of blocks) {
+    // Exclude nested outline points: each point owns its own references.
+    const own = block.cloneNode(true) as HTMLElement;
+    own.querySelectorAll(BLOCK_SEL + ", ol, ul").forEach(node => node.remove());
+    const text = own.textContent || "";
+    const matches: { reference: string; request: string; start: number; end: number }[] = [];
+    const roman = /\b(III|II|I)\.?\s+([A-Za-z]+\.?\s+\d{1,3}(?::\d{1,3})?(?:\s*[-–—]\s*\d{1,3}(?::\d{1,3})?)?)/gi;
+    for (const match of text.matchAll(roman)) {
+      const number = { I: 1, II: 2, III: 3 }[match[1].toUpperCase()];
+      const request = `${number} ${match[2]}`;
+      if (parseReference(request)?.book.startsWith(`${number} `)) {
+        matches.push({ reference: match[0], request, start: match.index, end: match.index + match[0].length });
+      }
+    }
+    const regex = new RegExp(SCRIPTURE_REGEX.source, SCRIPTURE_REGEX.flags);
+    for (const match of text.matchAll(regex)) {
+      if (matches.some(other => match.index >= other.start && match.index < other.end)) continue;
+      // Chapter-only ranges, such as III John 1–2, must not be truncated.
+      const chapterRange = !match[0].includes(":") ? text.slice(match.index + match[0].length).match(/^\s*[-–—]\s*\d{1,3}\b/)?.[0] || "" : "";
+      const reference = match[0] + chapterRange;
+      matches.push({ reference, request: reference.replace(/^(\d)\.\s*/, "$1 "), start: match.index, end: match.index + reference.length });
+    }
+    matches.sort((a, b) => a.start - b.start);
+    for (const [index, match] of matches.entries()) {
+      const after = text.slice(match.end, matches[index + 1]?.start ?? text.length);
+      const next = block.nextElementSibling?.textContent || "";
+      const before = text.slice(matches[index - 1]?.end ?? 0, match.start);
+      const previous = block.previousElementSibling?.textContent || "";
+      const citationOnly = /^[\s—–\-:;(),.?]*(?:(?:ESV|KJV|NKJV|NIV)\s*)?$/i.test(before + after);
+      const quotedBefore = /[“"]\s*\[\d+\][^”"]+[”"]/.test(before)
+        || (citationOnly && /^\s*[“"]?\s*\[\d+\]/.test(previous));
+      let adjacent = block.nextElementSibling;
+      let alreadyAdded = text.includes(`${match.reference} (ESV) — [`);
+      while (adjacent && /^.+ \(ESV\) — \[\d+\]/.test(adjacent.textContent || "")) {
+        if ((adjacent.textContent || "").startsWith(`${match.reference} (ESV) — [`)) alreadyAdded = true;
+        adjacent = adjacent.nextElementSibling;
+      }
+      // Leave already-written passages alone; Convert to ESV remains a separate action.
+      const hasPassage = quotedBefore || alreadyAdded || /\[\d+\]/.test(after) || /[“"]\s*[^”"]{8,}[”"]/.test(after)
+        || (matches.length === 1 && /^\s*(?:\[\d+\]|\d+\s)/.test(next))
+        || (matches.length === 1 && /^\s*[“"]/.test(next));
+      if (!hasPassage) targets.push({ block, reference: match.reference, request: match.request.replace(/[–—]/g, "-") });
+    }
+  }
+  const cache = new Map<string, string | null>();
+  const unique = [...new Set(targets.map(target => target.request))];
+  for (let i = 0; i < unique.length; i += 20) await fetchAll(unique.slice(i, i + 20), cache);
+  const failed = new Set<string>();
+  const tails = new Map<HTMLElement, HTMLElement>();
+  let replaced = 0;
+  for (const target of targets) {
+    const raw = cache.get(target.request);
+    const passage = raw && formatScripturePassage(raw);
+    if (!passage) { failed.add(target.reference); continue; }
+    const line = doc.createElement("span");
+    line.textContent = `${target.reference} (ESV) — ${passage}`;
+    if (target.block.tagName === "LI" || target.block.closest("li")) {
+      // Quill turns <br> into another numbered item; use wrapped inline text instead.
+      const nestedList = Array.from(target.block.children).find(child => child.matches("ol, ul"));
+      line.prepend(doc.createTextNode(" "));
+      target.block.insertBefore(line, nestedList || null);
+    } else {
+      const paragraph = doc.createElement("p");
+      // Carry Quill indentation, but never copy heading or inline styling.
+      for (const name of target.block.classList) if (/^ql-(?:indent-|align-)/.test(name)) paragraph.classList.add(name);
+      paragraph.append(line);
+      (tails.get(target.block) || target.block).after(paragraph);
+      tails.set(target.block, paragraph);
+    }
+    replaced++;
+  }
+  return { html: replaced ? root.innerHTML : html, replaced, failed: [...failed] };
 }
 
 const VERSIONS = "KJV|NKJV|NIV|NASB|NLT|CSB|HCSB|RSV|NRSV|ASV|AMP|MSG|WEB|YLT|NET";

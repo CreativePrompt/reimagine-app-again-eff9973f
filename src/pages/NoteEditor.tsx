@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { RichTextEditor, RichTextEditorRef } from "@/components/notes/RichTextEditor";
 import { useNotesStore } from "@/lib/store/notesStore";
 import { ArrowLeft, Trash2, Plus, X, Save, PanelLeftClose, PanelLeft, BookOpen, Edit, ZoomIn, ZoomOut, Highlighter, Settings, Focus, Search, Clock, BookMarked, Loader2, Bookmark } from "lucide-react";
-import { convertNoteHtmlToEsv, findUnclearReferences, replaceUnclearReference, type UnclearReference } from "@/lib/convertToEsv";
+import { addScripturesToNoteHtml, convertNoteHtmlToEsv, findUnclearReferences, replaceUnclearReference, type UnclearReference } from "@/lib/convertToEsv";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/contexts/AuthContext";
 import { formatDistanceToNow, format } from "date-fns";
@@ -301,6 +301,33 @@ export default function NoteEditor() {
 
   // Convert all scripture references in the note to ESV
   const [convertingEsv, setConvertingEsv] = useState(false);
+  const [addingScriptures, setAddingScriptures] = useState(false);
+  const scriptureTaskRef = useRef(false);
+  const handleAddScriptures = useCallback(async () => {
+    if (scriptureTaskRef.current) return;
+    scriptureTaskRef.current = true;
+    setAddingScriptures(true);
+    const original = editorRef.current?.getContent() ?? contentRef.current;
+    const noteId = loadedNoteIdRef.current;
+    try {
+      const result = await addScripturesToNoteHtml(original);
+      if (loadedNoteIdRef.current !== noteId || (editorRef.current?.getContent() ?? contentRef.current) !== original) {
+        toast({ title: "Your edits are safe", description: "The note changed while passages were loading. Click Add Scriptures again." });
+        return;
+      }
+      if (result.replaced) {
+        setContentExternal(result.html);
+        setHasUnsavedChanges(true);
+      }
+      toast({ title: result.replaced ? "Scriptures added" : "No Scriptures added",
+        description: `${result.replaced ? `${result.replaced} ESV passage${result.replaced === 1 ? "" : "s"} added beside your outline points.` : "No missing passages found; existing Scripture text was left unchanged."}${result.failed.length ? ` Could not load: ${result.failed.slice(0, 3).join(", ")}. Original references were kept; try again.` : ""}` });
+    } catch {
+      toast({ title: "Could not add Scriptures", description: "Your outline is unchanged. Please try again.", variant: "destructive" });
+    } finally {
+      scriptureTaskRef.current = false;
+      setAddingScriptures(false);
+    }
+  }, [toast, setContentExternal]);
   const handleConvertToEsv = useCallback(async () => {
     // Get the latest content from the editor
     const currentContent = editorRef.current?.getContent() ?? contentRef.current;
@@ -1096,7 +1123,7 @@ export default function NoteEditor() {
                 </Button>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="outline" size="sm" disabled={convertingEsv} title="Convert Scriptures to ESV">
+                    <Button variant="outline" size="sm" disabled={convertingEsv || addingScriptures} title="Convert Scriptures to ESV">
                       {convertingEsv ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <BookMarked className="h-4 w-4 mr-1" />}
                       {convertingEsv ? "Converting..." : "Convert to ESV"}
                       {unclearList.length > 0 && (
@@ -1115,6 +1142,10 @@ export default function NoteEditor() {
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
+                <Button variant="outline" size="sm" onClick={handleAddScriptures} disabled={addingScriptures || convertingEsv || fixingIndex !== null} onMouseDown={event => event.preventDefault()}>
+                  {addingScriptures ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <BookOpen className="h-4 w-4 mr-1" />}
+                  {addingScriptures ? "Adding Scriptures..." : "Add Scriptures"}
+                </Button>
               </>
             )}
 

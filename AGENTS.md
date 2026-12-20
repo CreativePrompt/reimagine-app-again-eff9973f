@@ -12,3 +12,4 @@
 - Notes Scripture text cleanup is shared and preserves API verse markers as plain text so numbering survives editing, saving, and presentation.
 - Audience Document View renders a sanitized whole-block HTML excerpt (spotlightHtml) through one shared DocumentExcerptView (smart-fit + zoom + scroll) used by both presenter popup and audience, with emphasis applied via applyEmphasisToHtml; liveViewMode, documentZoom and documentScroll are presenter state broadcast with the live state, so both sides match and the audience never sees controls.
 - Document smart-fit measurements must restore the live font size, and document typography must use relative sizes so resize observations cannot override broadcast zoom; include documentSize in shared live state.
+- Add Scriptures shares batched ESV fetching with conversion and inserts missing passages within their existing outline items; guard asynchronous results against note changes to preserve numbering and newer edits.
