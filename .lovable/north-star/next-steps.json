@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "run_id": "01a2c2c6-c1cb-724b-b874-a4ef3b284b00",
+  "refreshed_at": "2026-12-29T17:11:10.940150615Z",
+  "nudged_at": "2026-12-29T16:45:05.56Z",
+  "title": "Next steps to sermons congregations can follow",
+  "period": "Dec 22 – Dec 29, 2026",
+  "window": {
+    "from": "2026-12-22",
+    "to": "2026-12-29",
+    "visits": 13
+  },
+  "reports": [],
+  "steps": [
+    {
+      "id": "sign-up-from-home-page",
+      "lane": "required",
+      "title": "Show signed-out visitors a way to sign up",
+      "status": "open",
+      "why": "6 of this week's 13 visits opened the home page, which gives signed-out visitors no way to sign up or sign in.",
+      "problem": "New pastors on the home page have no way to sign up",
+      "cause": "Signed-out visitors see \"Good Morning, Friend.\" and \"Start New Sermon\", but that button does nothing for them and no sign-in link shows.",
+      "kind": "change",
+      "source": "code",
+      "target": {
+        "metric": "Sermons presented live to an audience screen each week",
+        "window_days": 28
+      },
+      "cta": "Add sign-up to the home page",
+      "change": "Add sign-up and sign-in buttons for signed-out visitors, and make Start New Sermon open sign-up.",
+      "message": "Signed-out visitors on my home page see \"Start New Sermon\", but it does nothing for them and there's no way to sign up or sign in there. 6 of 13 visits this week opened the home page. Please show signed-out visitors sign-up and sign-in buttons and make Start New Sermon open sign-up, while keeping the home page viewable without signing in. This is step sign-up-from-home-page in .lovable/north-star/next-steps.json.",
+      "context": "Visits 2026-12-22 to 2026-12-29: 13 in all, 6 opened \"/\", 8 came direct and 5 from inside the app. Audience screens (/notes/live/...) were opened in 5 visits on 2 days (4 on Dec 24, 1 on Dec 27), the closest count to the north star. In src/pages/Dashboard.tsx the sign-in check was removed on purpose (\"allow viewing without login\"): keep the page viewable, only add the way in. handleNewSermon calls createSermonFromTemplate, which throws \"Not authenticated\" for signed-out visitors; the error is only logged, so nothing happens on screen. AppSidebar shows only Sign Out, never Sign In. The sign-in and sign-up form is at /auth; the marketing page at /landing has its own sign-in buttons."
+    },
+    {
+      "id": "check-app-for-bugs",
+      "lane": "launch",
+      "title": "Have Lovable check the app for bugs",
+      "status": "open",
+      "problem": "The app hasn't had a bug check yet",
+      "cause": "No check has run on the app so far. A check looks through the app and lists what is broken, so you can pick what to fix.",
+      "kind": "change",
+      "source": "qa-review",
+      "cta": "Check the app for bugs",
+      "change": "Run a bug check across the app, then pick from its list what to fix before your next sermon.",
+      "message": "Please check my app for bugs and show me the list, so I can pick what to fix. No bug check has run on it yet. This is step check-app-for-bugs in .lovable/north-star/next-steps.json.",
+      "context": "No QA review has ever run; the state script marks it due, with 214 files in the project. The app signs pastors in and keeps their sermons, notes, commentaries and uploads in its backend. Project monitoring has no pending findings. Use the check-for-bugs skill; ask for no fix in the check itself."
+    },
+    {
+      "id": "run-security-scan",
+      "lane": "launch",
+      "title": "Run a deep security scan",
+      "status": "open",
+      "problem": "No one has confirmed each pastor's notes stay private",
+      "cause": "The app keeps each pastor's sermons, notes and uploaded files behind sign-in, and no deep check has run to confirm others can't reach them.",
+      "kind": "change",
+      "source": "security-scan",
+      "cta": "Run a security scan",
+      "change": "Run a deep security scan of the app, so you know each pastor's sermons and notes stay theirs.",
+      "message": "Please run a deep security scan of my app to check that pastors can't see or change each other's sermons, notes or files. No deep scan has run yet. This is step run-security-scan in .lovable/north-star/next-steps.json.",
+      "context": "Last deep security scan: never. The app signs people in and keeps their sermons, notes, highlights, commentaries and uploaded files, plus a public background-image store."
+    },
+    {
+      "id": "share-in-pastor-community",
+      "lane": "reach",
+      "title": "Tell an online pastors' group about Go Live",
+      "status": "open",
+      "why": "All 13 visits this week came by typed address or from inside the app; none came from another site.",
+      "problem": "Few pastors know Preachery exists yet",
+      "cause": "Every visit this week came direct or from the app itself, so no new pastors are finding it.",
+      "kind": "change",
+      "source": "growth",
+      "target": {
+        "metric": "Sermons presented live to an audience screen each week",
+        "window_days": 28
+      },
+      "cta": "Post in a pastors' group",
+      "change": "Post in one pastors' group how Go Live puts the sermon on the church screen, so pastors try it.",
+      "message": "Help me pick one online group where pastors gather and write a post about how Preachery's Go Live puts the sermon and Scripture on the church screen. All 13 visits this week came direct or from inside the app, none from other sites. Ask me which groups I'm already in. This is step share-in-pastor-community in .lovable/north-star/next-steps.json.",
+      "context": "Visits 2026-12-22 to 2026-12-29: 13 (8 direct, 5 from inside the app); the 7 days before: 15. No marketing documents exist yet. Use the marketing skill to choose the one best place; do this after sign-up-from-home-page, since new visitors land on the home page."
+    },
+    {
+      "id": "go-live-demo-video",
+      "lane": "reach",
+      "title": "Make a short video of a sermon going live",
+      "status": "open",
+      "problem": "Visitors can't see the audience screen before signing up",
+      "cause": "The pages only describe presenting; the church screen following the pastor's highlights shows far better in motion than in words.",
+      "kind": "feature",
+      "source": "video",
+      "cta": "Make a Go Live video",
+      "change": "Make a 30-second video of Go Live and show it to signed-out visitors, so pastors see it work.",
+      "message": "Make a short video showing a sermon going live in Preachery: the pastor highlights a passage and the church screen follows. Put it where signed-out visitors see it first. The app has no video yet. This is step go-live-demo-video in .lovable/north-star/next-steps.json.",
+      "context": "The app has no video. The live flow: Go Live in the notes editor opens the audience screen on a second display and mirrors highlights and spotlight text in real time. Use the video-router skill; a video spends credits."
+    },
+    {
+      "id": "connect-custom-domain",
+      "lane": "reach",
+      "title": "Buy and connect Preachery's own web address",
+      "status": "open",
+      "problem": "Pastors see a shared address, not Preachery's own",
+      "cause": "The app lives on a shared address, which can look less trustworthy to a pastor deciding whether to sign up.",
+      "kind": "change",
+      "source": "growth",
+      "cta": "Connect your own address",
+      "change": "Connect a domain you own to the app, so pastors can remember and trust its address.",
+      "message": "Help me connect my own domain to Preachery. It's still on the shared address and my plan includes a custom domain. Ask me whether I already own one. This is step connect-custom-domain in .lovable/north-star/next-steps.json.",
+      "context": "The plan includes a custom domain; none is connected. The app is published publicly. Buying a domain costs money outside credits unless the builder already owns one."
+    }
+  ]
+}
